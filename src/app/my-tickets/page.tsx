@@ -144,7 +144,7 @@ export default function MyTicketsPage() {
                           <PriorityBadge priority={ticket.priority} />
                         </div>
                         <Link
-                          href={`/tickets/${ticket.id}`}
+                          href={`/tickets?id=${encodeURIComponent(ticket.id)}`}
                           className="mt-2 block text-sm font-semibold text-foreground hover:text-primary line-clamp-1"
                         >
                           {ticket.title}
@@ -191,7 +191,7 @@ export default function MyTicketsPage() {
                         )}
 
                         <Link
-                          href={`/tickets/${ticket.id}`}
+                          href={`/tickets?id=${encodeURIComponent(ticket.id)}`}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                         >
                           جزئیات

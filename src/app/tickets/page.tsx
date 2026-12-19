@@ -1,7 +1,8 @@
 "use client";
 
-import { use, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Lock,
@@ -46,12 +47,9 @@ import {
   type TicketStatus,
 } from "@/lib/types";
 
-export default function TicketDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
+function TicketDetailInner() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get("id") ?? "";
   const {
     tickets,
     events,
@@ -171,7 +169,7 @@ export default function TicketDetailPage({
         </Card>
 
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-          {/* Main Column: Description + AI Summary + Timeline + Composer */}
+          {/* Main Column */}
           <div className="space-y-5 xl:col-span-2">
             <Card>
               <CardHeader className="pb-2">
@@ -198,7 +196,13 @@ export default function TicketDetailPage({
                       <Sparkles className="size-3.5 text-primary" />
                       خلاصه و تحلیل هوشمند هوش مصنوعی
                       <Badge className="bg-white text-blue-700 border-blue-200 tabular-nums">
-                        اطمینان {toPersianDigits(Math.round((ticket.aiConfidence ?? aiDraft.confidence) * 100))}٪
+                        اطمینان{" "}
+                        {toPersianDigits(
+                          Math.round(
+                            (ticket.aiConfidence ?? aiDraft.confidence) * 100
+                          )
+                        )}
+                        ٪
                       </Badge>
                     </div>
                     <p className="text-xs leading-relaxed text-blue-950/90">
@@ -242,7 +246,8 @@ export default function TicketDetailPage({
                   <div className="space-y-3">
                     {ticketEvents.map((ev) => {
                       const isComment =
-                        ev.eventType === "comment" || ev.eventType === "internal_note";
+                        ev.eventType === "comment" ||
+                        ev.eventType === "internal_note";
                       if (!isComment) {
                         return (
                           <div
@@ -506,5 +511,21 @@ export default function TicketDetailPage({
         </div>
       </div>
     </AppShell>
+  );
+}
+
+export default function TicketDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <AppShell title="در حال بارگذاری...">
+          <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+            در حال دریافت اطلاعات تیکت...
+          </div>
+        </AppShell>
+      }
+    >
+      <TicketDetailInner />
+    </Suspense>
   );
 }

@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { runLocalTriage } from "@/lib/ai-triage";
 import { toPersianDigits } from "@/lib/format";
 import {
   CATEGORY_META,
@@ -85,19 +86,27 @@ export function NewTicketDialog() {
     const timer = setTimeout(async () => {
       setAiLoading(true);
       try {
-        const res = await fetch("/api/ai/triage", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            title: trimmedTitle,
-            description: trimmedDesc,
-            profiles,
-            tickets,
-          }),
-        });
-        if (!res.ok) return;
-        const data = (await res.json()) as AITriageResult;
+        let data: AITriageResult;
+        if (process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
+          data = runLocalTriage(trimmedTitle, trimmedDesc, profiles, tickets);
+        } else {
+          const res = await fetch("/api/ai/triage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              title: trimmedTitle,
+              description: trimmedDesc,
+              profiles,
+              tickets,
+            }),
+          });
+          if (!res.ok) {
+            data = runLocalTriage(trimmedTitle, trimmedDesc, profiles, tickets);
+          } else {
+            data = (await res.json()) as AITriageResult;
+          }
+        }
         setAiResult(data);
         if (!userTouchedFields) {
           setCategory(data.category);
@@ -108,7 +117,8 @@ export function NewTicketDialog() {
         }
       } catch (err) {
         if ((err as { name?: string }).name !== "AbortError") {
-          setAiResult(null);
+          const fallback = runLocalTriage(trimmedTitle, trimmedDesc, profiles, tickets);
+          setAiResult(fallback);
         }
       } finally {
         setAiLoading(false);
@@ -162,7 +172,7 @@ export function NewTicketDialog() {
     setUserTouchedFields(false);
     setError("");
     setNewTicketModalOpen(false);
-    router.push(`/tickets/${created.id}`);
+    router.push(`/tickets?id=${encodeURIComponent(created.id)}`);
   }
 
   return (
@@ -270,7 +280,7 @@ export function NewTicketDialog() {
                         </span>
                       </div>
                       <Link
-                        href={`/tickets/${aiResult.duplicateTicket.id}`}
+                        href={`/tickets?id=${encodeURIComponent(aiResult.duplicateTicket.id)}`}
                         onClick={() => setNewTicketModalOpen(false)}
                         className="shrink-0 inline-flex items-center gap-1 font-semibold text-amber-900 underline-offset-2 hover:underline"
                       >

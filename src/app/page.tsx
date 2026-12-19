@@ -433,7 +433,7 @@ export default function OverviewPage() {
                       <TableRow key={ticket.id}>
                         <TableCell className="max-w-[260px]">
                           <Link
-                            href={`/tickets/${ticket.id}`}
+                            href={`/tickets?id=${encodeURIComponent(ticket.id)}`}
                             className="block group"
                           >
                             <span className="text-[11px] font-semibold text-primary tabular-nums">
@@ -513,7 +513,7 @@ export default function OverviewPage() {
                     </p>
                     {ticket && (
                       <Link
-                        href={`/tickets/${ticket.id}`}
+                        href={`/tickets?id=${encodeURIComponent(ticket.id)}`}
                         className="mt-1 inline-block text-[11px] font-medium text-primary hover:underline tabular-nums"
                       >
                         {ticket.ticketCode} — مشاهده جزئیات

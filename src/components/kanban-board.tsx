@@ -72,7 +72,7 @@ function KanbanCardContent({
         <div className="flex items-center gap-1.5 min-w-0">
           <GripVertical className="size-3.5 shrink-0 text-slate-300" />
           <Link
-            href={`/tickets/${ticket.id}`}
+            href={`/tickets?id=${encodeURIComponent(ticket.id)}`}
             onPointerDown={(e) => e.stopPropagation()}
             className="text-[11px] font-bold text-primary hover:underline tabular-nums"
           >
@@ -91,7 +91,7 @@ function KanbanCardContent({
       </div>
 
       <Link
-        href={`/tickets/${ticket.id}`}
+        href={`/tickets?id=${encodeURIComponent(ticket.id)}`}
         onPointerDown={(e) => e.stopPropagation()}
         className="mt-2 block text-[13px] font-semibold leading-snug text-foreground hover:text-primary line-clamp-2"
       >

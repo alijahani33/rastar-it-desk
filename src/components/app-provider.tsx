@@ -399,10 +399,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             toast("ورود زنده با Supabase انجام شد.", "success");
             return { ok: true, message: "ورود با موفقیت انجام شد." };
           }
+          const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
           const { error } = await supabase.auth.signInWithOtp({
             email: normalized,
             options: {
-              emailRedirectTo: `${window.location.origin}/my-tickets`,
+              emailRedirectTo: `${window.location.origin}${basePath}/my-tickets/`,
             },
           });
           if (error) {
