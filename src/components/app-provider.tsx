@@ -260,6 +260,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (supabaseReady) {
         const supabase = createSupabaseBrowserClient();
         if (supabase) {
+          // Support PKCE ?code= redirect callbacks when no server route exists
+          const params = new URLSearchParams(window.location.search);
+          const code = params.get("code");
+          if (code) {
+            try {
+              await supabase.auth.exchangeCodeForSession(code);
+              params.delete("code");
+              const nextSearch = params.toString();
+              const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+              window.history.replaceState({}, "", cleanUrl);
+            } catch {
+              // Ignore invalid/expired code
+            }
+          }
+
           const {
             data: { user },
           } = await supabase.auth.getUser();
